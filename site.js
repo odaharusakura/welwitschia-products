@@ -1,7 +1,12 @@
 const stage = document.querySelector('main');
 const page = stage.querySelector('section');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const fit = () => stage.style.setProperty('--scale', Math.min(innerWidth / 1440, innerHeight / 1024));
+const navigation = document.querySelector('.site-nav');
+function fit() {
+  const availableHeight = innerHeight - navigation.getBoundingClientRect().height;
+  const contentHeight = stage.offsetHeight - 70;
+  stage.style.setProperty('--scale', Math.min(innerWidth / stage.offsetWidth, availableHeight / contentHeight));
+}
 addEventListener('resize', fit);
 fit();
 
@@ -14,13 +19,13 @@ function showDialog(button, label, kind, content, hide) {
   dialog.className = kind;
   dialog.append(content);
   stage.append(dialog);
-  page.inert = true;
+  navigation.inert = page.inert = true;
   const close = async () => {
     if (!dismiss) return;
     dismiss = null;
     if (hide) await hide(dialog);
     dialog.remove();
-    page.inert = false;
+    navigation.inert = page.inert = false;
     button.focus({preventScroll:true});
   };
   dismiss = close;

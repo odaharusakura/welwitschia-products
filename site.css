@@ -1,18 +1,36 @@
 * {box-sizing:border-box; margin:0; padding:0; border:0 solid transparent}
 body {background:#eeede9; overflow:hidden; min-height:100dvh; font:16px 'Abhaya Libre',serif; color:#626760}
 body::before {content:""; position:fixed; inset:-4%; background:var(--background) center/100% 100%; filter:blur(36px); opacity:.78}
-main {position:absolute; left:50%; top:50%; width:1440px; height:1024px; overflow:hidden; transform:translate(-50%,-50%) scale(var(--scale,1)); background:white; isolation:isolate}
+/* Keep the navigation independent of the scaled 1440 × 1024 artwork. */
+:root {--nav-height:clamp(50px,6.8359375dvh,80px)}
+.site-nav {
+  position:fixed; inset:0 0 auto; z-index:10; height:var(--nav-height);
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
+  background:#efefe7 url("assets/layer-1-6.webp") center top/100% 135% no-repeat;
+  color:#492c2c; font:700 clamp(15px,min(1.35vw,1.72dvh),20px)/1.2 'Inria Serif',serif;
+}
+.site-nav a {display:grid; place-items:center; min-width:0; outline-offset:-4px}
+.site-nav span {transition:transform 180ms ease-out,color 180ms ease-out,text-shadow 180ms ease-out}
+.site-nav a:hover span {color:#2c1a1a; transform:scale(1.1); text-shadow:0 1px 3px #28181840}
+.site-nav a:active span {color:#1c1111; transform:scale(1.15); transition-duration:120ms; text-shadow:0 1px 4px #28181866}
+@media (max-width:640px) {
+  .site-nav {font-size:2.55vw; grid-template-columns:1fr 1fr 1fr 1.22fr 1fr}
+  .site-nav a:hover span,.site-nav a:active span {transform:none}
+}
+/* The first 70 design pixels were reserved for the original header. */
+main {
+  position:absolute; left:50%; top:calc(var(--nav-height) - 70px);
+  width:1440px; height:1024px; overflow:hidden; transform-origin:50% 70px;
+  transform:translateX(-50%) scale(var(--scale,1)); background:white; isolation:isolate;
+}
 main>section {position:relative; width:100%; height:100%; background:white; pointer-events:none}
 img {display:block; user-select:none; pointer-events:none}
 button,a {display:block; cursor:pointer; color:inherit; font:inherit; background:none; text-decoration:none; pointer-events:auto; text-align:inherit; touch-action:manipulation}
 a:focus-visible, button:focus-visible {outline:3px solid #684839; outline-offset:4px}
-[data-link=nav], [data-document] {z-index:4;transition:transform 180ms ease-out,color 180ms ease-out,text-shadow 180ms ease-out}
-[data-link=nav] p {transition:color 180ms ease-out}
-[data-link=nav]:hover,[data-document]:hover {transform:scale(1.1);text-shadow:0 1px 3px #28181840}
-[data-link=nav]:hover p {color:#2c1a1a!important}
+[data-document] {z-index:4;transition:transform 180ms ease-out,color 180ms ease-out,text-shadow 180ms ease-out}
+[data-document]:hover {transform:scale(1.1);text-shadow:0 1px 3px #28181840}
 [data-document]:hover {color:#3b3e3a!important}
-[data-link=nav]:active,[data-document]:active {transform:scale(1.15);transition-duration:120ms;text-shadow:0 1px 4px #28181866}
-[data-link=nav]:active p {color:#1c1111!important}
+[data-document]:active {transform:scale(1.15);transition-duration:120ms;text-shadow:0 1px 4px #28181866}
 [data-link=step] {z-index:3; transition:transform 160ms ease-out}
 [data-link=step]:active {transform:translateY(3px) scale(1.08)}
 [data-name=glow] {transition:opacity 160ms ease-out}
