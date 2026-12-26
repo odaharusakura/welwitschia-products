@@ -1,0 +1,34 @@
+* {box-sizing:border-box; margin:0; padding:0; border:0 solid transparent}
+body {background:#eeede9; overflow:hidden; min-height:100dvh; font:16px 'Abhaya Libre',serif; color:#626760}
+body::before {content:""; position:fixed; inset:-4%; background:var(--background) center/100% 100%; filter:blur(36px); opacity:.78}
+main {position:absolute; left:50%; top:50%; width:1440px; height:1024px; overflow:hidden; transform:translate(-50%,-50%) scale(var(--scale,1)); background:white; isolation:isolate}
+main>section {position:relative; width:100%; height:100%; background:white; pointer-events:none}
+img {display:block; user-select:none; pointer-events:none}
+button,a {display:block; cursor:pointer; color:inherit; font:inherit; background:none; text-decoration:none; pointer-events:auto; text-align:inherit; touch-action:manipulation}
+a:focus-visible, button:focus-visible {outline:3px solid #684839; outline-offset:4px}
+[data-link=nav], [data-document] {z-index:4;transition:transform 180ms ease-out,color 180ms ease-out,text-shadow 180ms ease-out}
+[data-link=nav] p {transition:color 180ms ease-out}
+[data-link=nav]:hover,[data-document]:hover {transform:scale(1.1);text-shadow:0 1px 3px #28181840}
+[data-link=nav]:hover p {color:#2c1a1a!important}
+[data-document]:hover {color:#3b3e3a!important}
+[data-link=nav]:active,[data-document]:active {transform:scale(1.15);transition-duration:120ms;text-shadow:0 1px 4px #28181866}
+[data-link=nav]:active p {color:#1c1111!important}
+[data-link=step] {z-index:3; transition:transform 160ms ease-out}
+[data-link=step]:active {transform:translateY(3px) scale(1.08)}
+[data-name=glow] {transition:opacity 160ms ease-out}
+[data-link=step]:active [data-name=glow] {opacity:1!important}
+[data-photo] {z-index:2}
+[data-organ] {text-align:center}
+[data-carousel] {pointer-events:none}
+[role=dialog] {position:absolute; inset:70px 0 0; z-index:7; pointer-events:auto}
+[role=dialog] section {position:relative; width:100%; height:100%}
+[data-name=mask],.veil {position:absolute; inset:0; width:100%;height:100%; background:#f7f5f08c; backdrop-filter:blur(20px)}
+.archive-image {position:absolute}
+.archive-image img {width:100%;height:100%;object-fit:cover}
+[role=dialog].organ {inset:0}
+.organ .veil {background:#1a1f1a8c; backdrop-filter:none}
+.organ img {position:absolute;left:510px;top:350px;width:420px;height:420px}
+.organ .close {position:absolute;top:769px;left:678px;width:84px;height:32px;border-radius:16px;background:#262924b8;color:#f5f2eb;text-align:center;font:300 16px 'Inria Serif'}
+[role=dialog] [data-name=closeBg] {outline-offset:2px}
+[role=dialog] [data-name=closeBg]+button {pointer-events:none}
+@media (prefers-reduced-motion:reduce) { * {transition:none!important} }
