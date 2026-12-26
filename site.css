@@ -52,10 +52,14 @@ a:focus-visible, button:focus-visible {outline:3px solid #684839; outline-offset
 [data-name=mask],.veil {position:absolute; inset:0; width:100%;height:100%; background:#f7f5f08c; backdrop-filter:blur(20px)}
 .archive-image {position:absolute}
 .archive-image img {width:100%;height:100%;object-fit:cover}
-[role=dialog].organ {inset:0}
 .organ .veil {background:#1a1f1a8c; backdrop-filter:none}
-.organ img {position:absolute;left:510px;top:350px;width:420px;height:420px}
-.organ .close {position:absolute;top:769px;left:678px;width:84px;height:32px;border-radius:16px;background:#262924b8;color:#f5f2eb;text-align:center;font:300 16px 'Inria Serif'}
+/* Keep the organ centered in the area below the navigation, independent of CLOSE. */
+.organ img, .organ .close {position:absolute; left:50%; translate:-50% -50%}
+.organ img {top:50%; width:630px; height:630px; object-fit:contain}
+.organ .close {
+  top:88.6%; width:100px; height:46px; border-radius:23px;
+  background:#262924e0; color:#f5f2eb; text-align:center; font:400 17px 'Inria Serif',serif;
+}
 [role=dialog] [data-name=closeBg] {outline-offset:2px}
 [role=dialog] [data-name=closeBg]+button {pointer-events:none}
 @media (prefers-reduced-motion:reduce) { * {transition:none!important} }
