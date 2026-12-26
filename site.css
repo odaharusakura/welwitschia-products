@@ -18,7 +18,16 @@ a:focus-visible, button:focus-visible {outline:3px solid #684839; outline-offset
 [data-name=glow] {transition:opacity 160ms ease-out}
 [data-link=step]:active [data-name=glow] {opacity:1!important}
 [data-photo] {z-index:2}
-[data-organ] {text-align:center}
+[data-organ] {position:absolute; text-align:center}
+[data-organ] img {width:100%; height:100%}
+[data-organ][data-label] {
+  top:401px; width:202px; translate:-50% 0;
+  color:#3e423c; font:400 20px/24px 'Inria Serif',serif;
+  cursor:zoom-in;
+}
+[data-label] strong {display:block; font-weight:700; transition:color 160ms ease-out}
+[data-label] span {display:block; margin-top:16px}
+[data-label]:is(:hover,:focus-visible) strong {color:#492c2c; text-decoration:underline; text-underline-offset:4px}
 [data-carousel] {pointer-events:none}
 [role=dialog] {position:absolute; inset:70px 0 0; z-index:7; pointer-events:auto}
 [role=dialog] section {position:relative; width:100%; height:100%}

@@ -88,12 +88,23 @@ for (const tile of page.querySelectorAll('[data-photo]')) {
 
 const carousel = page.querySelector('[data-carousel]');
 if (carousel) {
-  const {slots,zoom} = JSON.parse(document.querySelector('#positions').textContent);
+  // Each caption tracks its image's horizontal center, even during a slide.
+  const slots = [
+    [0,180,207,207], [221,102,242,241], [474,0,352,353],
+    [837,102,241,241], [1087,180,207,207]
+  ];
   const controls = [...carousel.children];
+  const labels = controls.filter(control => control.hasAttribute('data-label'));
+  const previews = new Map(labels.map(label => {
+    const image = new Image();
+    image.src = label.dataset.preview;
+    image.alt = label.getAttribute('aria-label').replace(/^Enlarge /, '');
+    return [label.dataset.organ, image];
+  }));
   let position = 0, timer;
   function schedule(delay) {
     clearTimeout(timer);
-    if (!reduced.matches && !document.hidden && !dismiss) {
+    if (!reduced.matches && !document.hidden && !dismiss && !labels.some(el => el.matches(':hover, :focus-visible'))) {
       timer = setTimeout(() => move(1,800), delay);
     }
   }
@@ -104,9 +115,10 @@ if (carousel) {
     controls.forEach(control => {
       const index = (Number(control.dataset.organ) - position + 5) % 5;
       const label = control.hasAttribute('data-label');
-      const [,x,y,w,h] = slots[position][index * 2 + Number(label)];
-      const start = {left:control.style.left,top:control.style.top,width:control.style.width,height:control.style.height};
-      const end = {left:(x+(label?w/2:0))+'px',top:y+'px',width:w+'px',height:h+'px'};
+      const [x,y,w,h] = slots[index];
+      const end = label ? {left:(x+w/2)+'px'} :
+        {left:x+'px',top:y+'px',width:w+'px',height:h+'px'};
+      const start = Object.fromEntries(Object.keys(end).map(key => [key,control.style[key]]));
       const options = timing(duration,duration===800?'ease-in-out':'ease-out');
       const distance = parseFloat(end.left)-parseFloat(start.left);
       if (Math.abs(distance)>680 && duration) {
@@ -125,9 +137,7 @@ if (carousel) {
   function enlarge(trigger) {
     clearTimeout(timer);
     const fragment = veil();
-    const image = new Image();
-    image.src = zoom[position];
-    image.alt = trigger.getAttribute('aria-label');
+    const image = previews.get(trigger.dataset.organ).cloneNode();
     const close = document.createElement('button');
     close.className = 'close';
     close.dataset.close = '';
@@ -135,16 +145,22 @@ if (carousel) {
     fragment.append(image,close);
     const dialog = showDialog(trigger,image.alt,'organ',fragment,async d=>{
       await d.animate([{opacity:1},{opacity:0}],timing(200)).finished;
-      schedule(1500);
+      requestAnimationFrame(() => schedule(1500));
     });
     dialog.animate([{opacity:0},{opacity:1}],timing(200));
   }
   for (const control of controls) {
     control.onclick = () => {
       const delta=(Number(control.dataset.organ)-position+5)%5-2;
-      if (delta===0) enlarge(control);
+      if (control.hasAttribute('data-label') || delta===0) enlarge(control);
       else move(delta,300);
     };
+  }
+  for (const label of labels) {
+    label.addEventListener('pointerenter', () => clearTimeout(timer));
+    label.addEventListener('pointerleave', () => schedule(1500));
+    label.addEventListener('focus', () => clearTimeout(timer));
+    label.addEventListener('blur', () => schedule(1500));
   }
   document.addEventListener('visibilitychange',()=>schedule(1500));
   reduced.addEventListener('change',()=>schedule(1500));
