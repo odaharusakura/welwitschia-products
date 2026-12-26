@@ -1,13 +1,19 @@
 * {box-sizing:border-box; margin:0; padding:0; border:0 solid transparent}
 body {background:#eeede9; overflow:hidden; min-height:100dvh; font:16px 'Abhaya Libre',serif; color:#626760}
 body::before {content:""; position:fixed; inset:-4%; background:var(--background) center/100% 100%; filter:blur(36px); opacity:.78}
-/* Keep the navigation independent of the scaled 1440 × 1024 artwork. */
-:root {--nav-height:clamp(50px,6.8359375dvh,80px)}
+/* Match the 1440 × 70 header independently of the artwork's scale. */
+:root {--nav-height:clamp(48px,4.861111vw,10dvh)}
 .site-nav {
   position:fixed; inset:0 0 auto; z-index:10; height:var(--nav-height);
-  display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
-  background:#efefe7 url("assets/layer-1-6.webp") center top/100% 135% no-repeat;
-  color:#492c2c; font:700 clamp(15px,min(1.35vw,1.72dvh),20px)/1.2 'Inria Serif',serif;
+  /* Each column centers the label over its original position. */
+  display:grid; grid-template-columns:18.7% 22.4% 19.2% 22.2% 17.5%;
+  /* Retain both translucent overlays along the lower edge of the texture. */
+  background:
+    linear-gradient(#e0e4d6c9 0 0) 58.02% bottom/2.57% 28.57% no-repeat,
+    linear-gradient(#e0e4d691 0 0) 58.41% bottom/5% 37.14% no-repeat,
+    #efefe7 url("assets/layer-1-6.webp") center/100% 100% no-repeat;
+  color:#917575; font:700 clamp(14px,1.180556vw,2.5dvh)/1.2 'Inria Serif',serif;
+  text-shadow:0 .235em .235em #0004;
 }
 .site-nav a {display:grid; place-items:center; min-width:0; outline-offset:-4px}
 .site-nav span {transition:transform 180ms ease-out,color 180ms ease-out,text-shadow 180ms ease-out}
