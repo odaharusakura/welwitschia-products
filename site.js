@@ -93,12 +93,10 @@ for (const tile of page.querySelectorAll('[data-photo]')) {
 
 const carousel = page.querySelector('[data-carousel]');
 if (carousel) {
-  // Each caption tracks its image's horizontal center, even during a slide.
-  const slots = [
-    [0,180,207,207], [221,102,242,241], [474,0,352,353],
-    [837,102,241,241], [1087,180,207,207]
-  ];
-  const controls = [...carousel.children];
+  // Visible diameter and top edge for the five symmetric positions.
+  const slots = [[200,180], [228,108], [334,8], [228,108], [200,180]];
+  const items = [...carousel.children];
+  const controls = [...carousel.querySelectorAll('button')];
   const labels = controls.filter(control => control.hasAttribute('data-label'));
   const previews = new Map(labels.map(label => {
     const image = new Image();
@@ -115,27 +113,32 @@ if (carousel) {
   }
   function move(delta,duration) {
     clearTimeout(timer);
-    position = (position + delta + 5) % 5;
+    const count = items.length;
+    const previous = position;
+    position = (previous + delta + count) % count;
     carousel.dataset.position = position;
-    controls.forEach(control => {
-      const index = (Number(control.dataset.organ) - position + 5) % 5;
-      const label = control.hasAttribute('data-label');
-      const [x,y,w,h] = slots[index];
-      const end = label ? {left:(x+w/2)+'px'} :
-        {left:x+'px',top:y+'px',width:w+'px',height:h+'px'};
-      const start = Object.fromEntries(Object.keys(end).map(key => [key,control.style[key]]));
-      const options = timing(duration,duration===800?'ease-in-out':'ease-out');
-      const distance = parseFloat(end.left)-parseFloat(start.left);
-      if (Math.abs(distance)>680 && duration) {
-        const ghost = control.cloneNode(true);
+    const options = timing(duration,duration===800?'ease-in-out':'ease-out');
+    const offset = slot => (slot * 100 / count) + '%';
+    items.forEach((item, index) => {
+      const from = (index - previous + count) % count;
+      const to = (index - position + count) % count;
+      const thumbnail = item.querySelector('button:not([data-label])');
+      const [size, top] = slots[to];
+      const before = {top:thumbnail.style.top, width:thumbnail.style.width, height:thumbnail.style.height};
+      const after = {top:top+'px', width:size+'px', height:size+'px'};
+      if (options.duration && from - delta !== to) {
+        const ghost = item.cloneNode(true);
         ghost.inert = true;
         carousel.append(ghost);
-        const sign = Math.sign(distance);
-        ghost.animate([start,{...start,left:(parseFloat(start.left)-sign*260)+'px'}],options).finished.then(()=>ghost.remove());
-        start.left=(parseFloat(end.left)+sign*260)+'px';
+        ghost.animate([{left:offset(from)}, {left:offset(from-delta)}],options)
+          .finished.then(() => ghost.remove());
       }
-      Object.assign(control.style,end);
-      if (duration) control.animate([start,end],options);
+      item.style.left = offset(to);
+      Object.assign(thumbnail.style,after);
+      if (options.duration) {
+        item.animate([{left:offset(to+delta)}, {left:offset(to)}],options);
+        thumbnail.animate([before,after],options);
+      }
     });
     schedule(duration+(duration===300?3000:1500));
   }
