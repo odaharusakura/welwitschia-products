@@ -166,6 +166,15 @@ button.record:is(:hover,:focus-visible) .record-name {transform:scale(1.1); colo
   background:linear-gradient(170deg,#ffffff47,#ffffff0d 48%,#576f5b26),var(--button-tint);
   box-shadow:inset 0 0 0 1px #ffffff85,inset 0 -2px 5px #536b5624,0 2px 4px #62676042;
 }
+/* Let the light fade across the surface without outlining the capsule. */
+.entry-step.soft-glass {
+  background:
+    radial-gradient(ellipse 53% 70% at 23% -15%,#ffffff45,transparent),
+    linear-gradient(165deg,#ffffff16,transparent 53%,#54675b1f),
+    var(--button-tint);
+  box-shadow:inset 0 -2px 6px #4657491a,0 2px 5px #39443d24;
+}
+.entry-step.soft-glass::after {content:none}
 [data-page="1"] .entry-step {left:1052.5px; top:719px; --button-tint:#62676059}
 [data-page="2"] .entry-step {left:1087.5px; top:818px; --button-tint:#5e806f59}
 [data-page="6"] .entry-step {left:487.5px; top:671px; --button-tint:#597e588c; color:white}
