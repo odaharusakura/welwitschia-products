@@ -2,10 +2,18 @@ const stage = document.querySelector('main');
 const page = stage.querySelector('section');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const navigation = document.querySelector('.site-nav');
+const root = document.documentElement;
 function fit() {
-  const availableHeight = innerHeight - navigation.getBoundingClientRect().height;
-  const contentHeight = stage.offsetHeight - 70;
-  stage.style.setProperty('--scale', Math.min(innerWidth / stage.offsetWidth, availableHeight / contentHeight));
+  const style = getComputedStyle(root);
+  const header = parseFloat(style.getPropertyValue('--header-height'));
+  const minNav = parseFloat(style.getPropertyValue('--min-nav-height'));
+  // Reserve enough room for the tap targets when the header reaches its minimum.
+  const scale = Math.min(
+    root.clientWidth / stage.offsetWidth,
+    root.clientHeight / stage.offsetHeight,
+    Math.max(1, root.clientHeight - minNav) / (stage.offsetHeight - header)
+  );
+  root.style.setProperty('--scale', scale);
 }
 addEventListener('resize', fit);
 fit();
@@ -30,7 +38,7 @@ function showDialog(button, label, kind, content, hide) {
   };
   dismiss = close;
   dialog.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', close));
-  const focus = dialog.querySelector('[data-name=closeBg],.close,.archive-image');
+  const focus = dialog.querySelector('.close,.archive-image');
   focus.focus({preventScroll:true});
   dialog.addEventListener('keydown', event => {
     if (event.key === 'Tab') {
@@ -44,14 +52,21 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape') dismiss?.();
 });
 
-// Document plates switch immediately, including when closed via the backdrop.
-for (const trigger of document.querySelectorAll('[data-document]')) {
-  const name = trigger.dataset.document;
-  const template = document.getElementById(name);
-  for (const img of template.content.querySelectorAll('img')) {
-    new Image().src = img.getAttribute('src');
-  }
-  trigger.onclick = () => showDialog(trigger, name, 'plate', template.content.cloneNode(true));
+// Enlarge the displayed record so its image and study data always stay together.
+for (const trigger of page.querySelectorAll('[data-document]')) {
+  trigger.onclick = () => {
+    const fragment = veil();
+    const record = document.createElement('div');
+    record.className = 'record';
+    record.dataset.document = trigger.dataset.document;
+    for (const child of trigger.children) record.append(child.cloneNode(true));
+    const close = document.createElement('button');
+    close.className = 'close';
+    close.dataset.close = '';
+    close.textContent = 'CLOSE';
+    fragment.append(record, close);
+    showDialog(trigger, trigger.dataset.document, 'plate', fragment);
+  };
 }
 
 function veil() {

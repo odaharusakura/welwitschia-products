@@ -1,10 +1,18 @@
 * {box-sizing:border-box; margin:0; padding:0; border:0 solid transparent}
 body {background:#eeede9; overflow:hidden; min-height:100dvh; font:16px 'Abhaya Libre',serif; color:#626760}
 body::before {content:""; position:fixed; inset:-4%; background:var(--background) center/100% 100%; filter:blur(36px); opacity:.78}
-/* Match the 1440 × 70 header independently of the artwork's scale. */
-:root {--nav-height:clamp(48px,4.861111vw,10dvh)}
+/* The navigation and artwork share the 1440 × 1024 design canvas. */
+:root {
+  --canvas-width:1440px;
+  --canvas-height:1024px;
+  --header-height:70px;
+  --min-nav-height:48px;
+  --scale:1;
+  --nav-height:max(var(--min-nav-height), calc(var(--header-height) * var(--scale)));
+}
 .site-nav {
-  position:fixed; inset:0 0 auto; z-index:10; height:var(--nav-height);
+  position:fixed; top:0; left:50%; transform:translateX(-50%); z-index:10;
+  width:calc(var(--canvas-width) * var(--scale)); height:var(--nav-height);
   /* Each column centers the label over its original position. */
   display:grid; grid-template-columns:18.7% 22.4% 19.2% 22.2% 17.5%;
   /* Retain both translucent overlays along the lower edge of the texture. */
@@ -12,7 +20,7 @@ body::before {content:""; position:fixed; inset:-4%; background:var(--background
     linear-gradient(#e0e4d6c9 0 0) 58.02% bottom/2.57% 28.57% no-repeat,
     linear-gradient(#e0e4d691 0 0) 58.41% bottom/5% 37.14% no-repeat,
     #efefe7 url("assets/layer-1-6.webp") center/100% 100% no-repeat;
-  color:#917575; font:700 clamp(14px,1.180556vw,2.5dvh)/1.2 'Inria Serif',serif;
+  color:#917575; font:700 max(14px, calc(17px * var(--scale)))/1.2 'Inria Serif',serif;
   text-shadow:0 .235em .235em #0004;
 }
 .site-nav a {display:grid; place-items:center; min-width:0; outline-offset:-4px}
@@ -23,26 +31,22 @@ body::before {content:""; position:fixed; inset:-4%; background:var(--background
   .site-nav {font-size:2.55vw; grid-template-columns:1fr 1fr 1fr 1.22fr 1fr}
   .site-nav a:hover span,.site-nav a:active span {transform:none}
 }
-/* The first 70 design pixels were reserved for the original header. */
+/* Anchor the artwork at the lower edge of the navigation. */
 main {
-  position:absolute; left:50%; top:calc(var(--nav-height) - 70px);
-  width:1440px; height:1024px; overflow:hidden; transform-origin:50% 70px;
-  transform:translateX(-50%) scale(var(--scale,1)); background:white; isolation:isolate;
+  position:absolute; left:50%; top:calc(var(--nav-height) - var(--header-height));
+  width:var(--canvas-width); height:var(--canvas-height); overflow:hidden; transform-origin:50% var(--header-height);
+  transform:translateX(-50%) scale(var(--scale)); background:white; isolation:isolate;
 }
 main>section {position:relative; width:100%; height:100%; background:white; pointer-events:none}
 img {display:block; user-select:none; pointer-events:none}
 button,a {display:block; cursor:pointer; color:inherit; font:inherit; background:none; text-decoration:none; pointer-events:auto; text-align:inherit; touch-action:manipulation}
 a:focus-visible, button:focus-visible {outline:3px solid #684839; outline-offset:4px}
-[data-document] {z-index:4;transition:transform 180ms ease-out,color 180ms ease-out,text-shadow 180ms ease-out}
-[data-document]:hover {transform:scale(1.1);text-shadow:0 1px 3px #28181840}
-[data-document]:hover {color:#3b3e3a!important}
-[data-document]:active {transform:scale(1.15);transition-duration:120ms;text-shadow:0 1px 4px #28181866}
 [data-link=step] {z-index:3; transition:transform 160ms ease-out}
 [data-link=step]:active {transform:translateY(3px) scale(1.08)}
 [data-name=glow] {transition:opacity 160ms ease-out}
 [data-link=step]:active [data-name=glow] {opacity:1!important}
 [data-photo] {z-index:2}
-/* The thumbnail and all three lines move as a single column. */
+/* The thumbnail and caption move as a single column. */
 [data-carousel] {
   position:absolute; inset:270px 0 auto; height:521px;
   overflow:clip; pointer-events:none;
@@ -70,12 +74,37 @@ a:focus-visible, button:focus-visible {outline:3px solid #684839; outline-offset
 }
 [data-label] strong {font-weight:700; margin-bottom:10px; transition:color 160ms ease-out}
 [data-label]:is(:hover,:focus-visible) strong {color:#492c2c; text-decoration:underline; text-underline-offset:4px}
-[role=dialog] {position:absolute; inset:70px 0 0; z-index:7; pointer-events:auto}
-[role=dialog] section {position:relative; width:100%; height:100%}
-[data-name=mask],.veil {position:absolute; inset:0; width:100%;height:100%; background:#f7f5f08c; backdrop-filter:blur(20px)}
+/* Blur the artwork behind the surface. Text and cutouts stay in focus. */
+.product-glass, .glass-disc, .scan, .glass-control, [data-name=bg],
+.records-step, .close, .veil {
+  -webkit-backdrop-filter:blur(var(--frost,8px));
+  backdrop-filter:blur(var(--frost,8px));
+}
+.product-glass {
+  position:absolute;
+  --frost:5px;
+  background:
+    linear-gradient(165deg,#8974770c,transparent 16%,#fff2 34%,transparent 62%,#fff1),
+    var(--glass-tint,#ffffff30);
+  box-shadow:inset 2px 3px 14px #8c787815,inset -2px -2px 12px #ffffff38;
+}
+[data-page="7"] .product-glass {--glass-tint:#fbe8e833; --frost:3px}
+[data-page="11"] .product-glass {--glass-tint:#eae2e233}
+.glass-disc {border-radius:50%; --frost:6px}
+.product-glass::after, .glass-disc::after, .scan::after {
+  content:""; pointer-events:none; position:absolute; inset:0; border-radius:inherit;
+  box-shadow:inset 1px 1px #ffffffc9, inset -1px -1px #ffffff96;
+}
+.glass-control::after, [data-name=bg]::after, .records-step::after, .close::after {
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  box-shadow:inset 0 1px 1px #ffffff70;
+}
+
+[role=dialog] {position:absolute; inset:var(--header-height) 0 0; z-index:7; pointer-events:auto}
+.veil {position:absolute; inset:0; width:100%;height:100%; background:#f7f5f08c; --frost:20px}
 .archive-image {position:absolute}
 .archive-image img {width:100%;height:100%;object-fit:cover}
-.organ .veil {background:#1a1f1a8c; backdrop-filter:none}
+.organ .veil {background:#1a1f1a8c; --frost:12px}
 /* Keep the organ centered in the area below the navigation, independent of CLOSE. */
 .organ img, .organ .close {position:absolute; left:50%; translate:-50% -50%}
 .organ img {top:50%; width:630px; height:630px; object-fit:contain}
@@ -83,6 +112,103 @@ a:focus-visible, button:focus-visible {outline:3px solid #684839; outline-offset
   top:88.6%; width:100px; height:46px; border-radius:23px;
   background:#262924e0; color:#f5f2eb; text-align:center; font:400 17px 'Inria Serif',serif;
 }
-[role=dialog] [data-name=closeBg] {outline-offset:2px}
-[role=dialog] [data-name=closeBg]+button {pointer-events:none}
 @media (prefers-reduced-motion:reduce) { * {transition:none!important} }
+
+/* The same plate is used on the records page and in the enlarged view. */
+.records-title {
+  position:absolute; top:103px; width:100%; text-align:center;
+  font:400 64px 'Abhaya Libre',serif; color:#888;
+}
+.records {position:absolute; inset:205px 146px auto; display:flex; justify-content:space-between}
+.record {width:524px; text-align:center; font:400 24px 'Abhaya Libre',serif}
+.scan {
+  display:block; position:relative; height:706px; border-radius:25px;
+  --frost:12px;
+  --top:#bcc9ce60; --middle:#d4eaf031; --base:#34383920;
+  background:
+    linear-gradient(180deg,var(--top),#ffffff40 24%,var(--middle) 77%,var(--base)),
+    #effbff22;
+  box-shadow:inset 1px 3px 13px #71818612,inset -3px 0 17px #ffffff36;
+  color:#a08686;
+  font:400 14px/1.3 Abel,sans-serif; text-align:left;
+}
+[data-document="OCULUS"] .scan {--top:#a4b5ba50; --middle:#d4eaf055; --base:#92a6ab40}
+[data-page="13"] .scan {--top:#c1b5be70; --middle:#fff4; --base:#30343633}
+[data-document="ECHO"] .scan {--middle:#eed5ed33; --base:#54565733}
+[data-page="14"] .scan {--top:#cfbcd15c; --middle:#fff4; --base:#e2e0e050}
+[data-document="CARDIA"] .scan {--top:#a396a258; --base:#e4dade48}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .product-glass, .scan {background-color:#ffffff82}
+}
+.scan img {position:absolute; top:50%; left:50%; translate:-50% -50%; width:100%; height:auto}
+[data-document="AURA"] img {width:156%; left:43%}
+[data-document="OCULUS"] img {width:118%}
+[data-document="ECHO"] img {width:116%; filter:grayscale(1) contrast(1.3) brightness(.82)}
+[data-document="AXIS"] img {width:auto; height:76%}
+[data-document="CARDIA"] img {width:106%}
+[data-document="AERIS"] img {width:78%; top:53%}
+.scan span {position:absolute; left:26px}
+.scan-id,.scan-settings {top:25px}
+.scan-results,.scan-scale {bottom:25px}
+.scan .scan-settings,.scan .scan-scale {right:26px; left:auto; font-size:12px; text-align:right}
+.scan-id strong {font-weight:400}
+.record-name {display:block; margin-top:10px; transition:transform 180ms ease-out,color 180ms ease-out}
+button.record {cursor:zoom-in}
+button.record:is(:hover,:focus-visible) .record-name {transform:scale(1.1); color:#3b3e3a}
+/* Share the glass and type, with room for longer labels on one line. */
+.entry-step, .records-step {
+  position:absolute; height:35px; border-radius:21px;
+}
+.entry-step {
+  translate:-50% -50%; display:grid; place-items:center;
+  width:max-content; min-width:158px; padding-inline:33.5px; white-space:nowrap;
+  font:400 20px/1 Inika,serif; color:#fdfdfd;
+  background:linear-gradient(170deg,#ffffff47,#ffffff0d 48%,#576f5b26),var(--button-tint);
+  box-shadow:inset 0 0 0 1px #ffffff85,inset 0 -2px 5px #536b5624,0 2px 4px #62676042;
+}
+[data-page="1"] .entry-step {left:1052.5px; top:719px; --button-tint:#62676059}
+[data-page="2"] .entry-step {left:1087.5px; top:818px; --button-tint:#5e806f59}
+[data-page="6"] .entry-step {left:487.5px; top:671px; --button-tint:#597e588c; color:white}
+/* Keep the hit area usable when the artwork scales down. */
+.entry-step::before {
+  content:""; position:absolute; left:50%; top:50%; translate:-50% -50%;
+  width:100%; height:100%;
+  min-width:calc(44px / var(--scale)); min-height:calc(44px / var(--scale));
+}
+.records-step {
+  top:944px; width:158px; background:#ffffff96;
+  text-align:center; color:#956e5f; font:700 20px/35px 'Inria Serif',serif; box-shadow:0 4px 4px #626760;
+}
+.records-step[aria-label="Previous"] {left:97px}
+.records-step[aria-label="Next"],
+.records-step[aria-label="Restart"] {left:1189px}
+.records-step svg {vertical-align:-3px; margin-right:6px}
+.plate .record {position:absolute; top:24px; left:50%; translate:-50%; scale:1.149; transform-origin:top}
+.plate .close {
+  position:absolute; bottom:24px; left:50%; translate:-50%; width:84px; border-radius:16px;
+  background:#262924b8; color:#f5f2eb; text-align:center; font:300 16px/32px 'Inria Serif',serif;
+}
+
+/* Match the Oculus introduction on pages 7–10. */
+.product-intro {
+  position:absolute;
+  overflow-wrap:break-word;
+  font:500 28px/normal 'Abhaya Libre',serif;
+}
+
+/* Both rules share a baseline. Only the value column extends to the artwork. */
+.product-heading {
+  z-index:1;
+  position:absolute;
+  display:grid;
+  grid-template-columns:var(--label-column) minmax(max-content,1fr);
+  font:400 48px/normal 'Abhaya Libre',serif;
+  color:#626760;
+  white-space:pre;
+}
+.product-heading span {
+  height:1em;
+  color:inherit;
+  border-bottom:1px solid currentColor;
+}
+.product-heading span:first-child {justify-self:start}
